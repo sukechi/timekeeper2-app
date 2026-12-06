@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no"
+    />
+    <meta name="theme-color" content="#0b0e13" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="TimeKeeper2" />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="icon" href="./icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="./icon.svg" />
+    <title>TimeKeeper2</title>
+    <script type="module" crossorigin src="./assets/index-D4RIMYoC.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-Dl54Hgye.css">
+  </head>
+  <body>
+    <div id="app">
+      <header class="clock-bar">
+        <div class="clock-label">現在時刻</div>
+        <div id="header-clock" class="header-clock" aria-label="現在時刻">--:--:--</div>
+      </header>
+
+      <main id="screens" class="screens">
+        <section class="screen" data-screen="tm" aria-label="タイマー">
+          <div class="screen-title">TM タイマー</div>
+          <div class="big-digits">00:00</div>
+          <p class="screen-note">タイマー機能は Issue #2 で実装します</p>
+        </section>
+        <section class="screen" data-screen="cd" aria-label="カウントダウン" hidden>
+          <div class="screen-title">CD カウントダウン</div>
+          <div class="big-digits">00:00</div>
+          <p class="screen-note">カウントダウン機能は Issue #3 で実装します</p>
+        </section>
+        <section class="screen" data-screen="sw" aria-label="ストップウォッチ" hidden>
+          <div class="screen-title">SW ストップウォッチ</div>
+          <div class="big-digits">00:00</div>
+          <p class="screen-note">ストップウォッチ機能は Issue #3 で実装します</p>
+        </section>
+      </main>
+
+      <nav class="tab-bar" aria-label="画面切替">
+        <button type="button" class="tab" data-tab="tm" aria-pressed="true">TM</button>
+        <button type="button" class="tab" data-tab="cd" aria-pressed="false">CD</button>
+        <button type="button" class="tab" data-tab="sw" aria-pressed="false">SW</button>
+      </nav>
+    </div>
+  </body>
+</html>
