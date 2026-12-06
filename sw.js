@@ -2,9 +2,12 @@
  * TimeKeeper2 service worker.
  *
  * Cache discipline (learned from TimeKeeper v1):
- * - CACHE_VERSION is bumped MANUALLY, at most once per PR, only when the
- *   shipped assets change. Rapid version bumps caused cache contention
- *   (flicker / black screen) on iOS in v1.
+ * - CACHE_VERSION is DERIVED AT BUILD TIME from a hash of the precache
+ *   asset list and contents (scripts/inject-precache.mjs). It changes
+ *   exactly when shipped assets change — never by hand, so a forgotten
+ *   manual bump can no longer pin users to a stale app shell. Rapid
+ *   version bumps caused cache contention (flicker / black screen) on
+ *   iOS in v1; derivation keeps bumps to one per shipped change.
  * - Updates apply only when the version string changes: the new worker
  *   precaches the app shell, activates, and deletes old caches.
  * - The precache includes the built JS/CSS assets (injected at build
@@ -14,18 +17,22 @@
  * - Same-origin GET requests are cache-first with runtime caching.
  */
 
-const CACHE_VERSION = 'tk2-v1';
+// Replaced at build time with 'tk2-<hash of precache assets>'. The
+// 'tk2-dev' fallback only exists before injection (dev / unbuilt use).
+const CACHE_VERSION = 'tk2-e3220d6e6eb1';
 
 // Replaced at build time by scripts/inject-precache.mjs with the hashed
 // asset URLs emitted into dist/assets. The empty fallback keeps this
 // source valid before injection (dev / unbuilt use).
-const BUILD_ASSETS = ["./assets/index-D4RIMYoC.js","./assets/index-Dl54Hgye.css"];
+const BUILD_ASSETS = ["./assets/index-CHGAFjmP.css","./assets/index-DGmyRNWw.js"];
 
 const PRECACHE_URLS = [
   './',
   './index.html',
   './manifest.webmanifest',
   './icon.svg',
+  './icon-192.png',
+  './icon-512.png',
   ...BUILD_ASSETS,
 ];
 

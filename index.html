@@ -13,10 +13,10 @@
     <meta name="apple-mobile-web-app-title" content="TimeKeeper2" />
     <link rel="manifest" href="./manifest.webmanifest" />
     <link rel="icon" href="./icon.svg" type="image/svg+xml" />
-    <link rel="apple-touch-icon" href="./icon.svg" />
+    <link rel="apple-touch-icon" href="./icon-192.png" />
     <title>TimeKeeper2</title>
-    <script type="module" crossorigin src="./assets/index-D4RIMYoC.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-Dl54Hgye.css">
+    <script type="module" crossorigin src="./assets/index-DGmyRNWw.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-CHGAFjmP.css">
   </head>
   <body>
     <div id="app">
@@ -26,20 +26,55 @@
       </header>
 
       <main id="screens" class="screens">
-        <section class="screen" data-screen="tm" aria-label="タイマー">
-          <div class="screen-title">TM タイマー</div>
-          <div class="big-digits">00:00</div>
-          <p class="screen-note">タイマー機能は Issue #2 で実装します</p>
+        <section class="screen tm-screen" data-screen="tm" aria-label="タイマー">
+          <div class="tm-toolbar">
+            <div class="screen-title">TM タイマー</div>
+            <button type="button" id="tm-add" class="tm-add-btn">＋ タイマー追加</button>
+          </div>
+          <div id="tm-list" class="tm-list" aria-live="off"></div>
+          <div class="tm-sets">
+            <div class="tm-sets-row">
+              <input
+                id="tm-set-name"
+                class="tm-set-name"
+                type="text"
+                placeholder="セット名（例：番組A）"
+                autocomplete="off"
+              />
+              <button type="button" id="tm-set-save" class="tm-btn">セット保存</button>
+            </div>
+            <div id="tm-set-list" class="tm-set-list"></div>
+          </div>
         </section>
-        <section class="screen" data-screen="cd" aria-label="カウントダウン" hidden>
+        <section class="screen cd-screen" data-screen="cd" aria-label="カウントダウン" hidden>
           <div class="screen-title">CD カウントダウン</div>
-          <div class="big-digits">00:00</div>
-          <p class="screen-note">カウントダウン機能は Issue #3 で実装します</p>
+          <div id="cd-digits" class="big-digits" aria-live="off">00:00</div>
+          <div id="cd-target-label" class="cd-target-label">目標時刻を設定してください</div>
+          <div class="cd-controls">
+            <input id="cd-time" type="time" step="1" aria-label="目標時刻" />
+            <button type="button" id="cd-set" class="tm-btn tm-btn-main">設定</button>
+            <button type="button" id="cd-clear" class="tm-btn">クリア</button>
+          </div>
+          <div class="cd-presets" aria-label="今からのクイック設定">
+            <button type="button" class="tm-chip" data-cd-minutes="5">今から5分</button>
+            <button type="button" class="tm-chip" data-cd-minutes="10">今から10分</button>
+            <button type="button" class="tm-chip" data-cd-minutes="30">今から30分</button>
+            <button type="button" class="tm-chip" data-cd-minutes="60">今から1時間</button>
+          </div>
+          <p class="screen-note">目標時刻を過ぎると赤い「+」でカウントアップします</p>
         </section>
-        <section class="screen" data-screen="sw" aria-label="ストップウォッチ" hidden>
+        <section class="screen sw-screen" data-screen="sw" aria-label="ストップウォッチ" hidden>
           <div class="screen-title">SW ストップウォッチ</div>
-          <div class="big-digits">00:00</div>
-          <p class="screen-note">ストップウォッチ機能は Issue #3 で実装します</p>
+          <div class="sw-digits-wrap" aria-live="off">
+            <span id="sw-digits" class="big-digits">00:00</span><span id="sw-centis" class="sw-centis">.00</span>
+          </div>
+          <div id="sw-split" class="sw-split"></div>
+          <div class="sw-controls">
+            <button type="button" id="sw-toggle" class="tm-btn tm-btn-main">開始</button>
+            <button type="button" id="sw-lap" class="tm-btn" disabled>ラップ</button>
+            <button type="button" id="sw-reset" class="tm-btn">リセット</button>
+          </div>
+          <ol id="sw-laps" class="sw-laps" aria-label="ラップ一覧"></ol>
         </section>
       </main>
 
