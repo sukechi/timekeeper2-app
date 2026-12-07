@@ -7,82 +7,171 @@
       content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no"
     />
     <meta name="theme-color" content="#0b0e13" />
-    <meta name="mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-    <meta name="apple-mobile-web-app-title" content="TimeKeeper2" />
+    <!--
+      カメラ安定性のため、ホーム画面からもSafariタブで開く運用にする
+      (apple-mobile-web-app-capable は付けない。standaloneでは
+      getUserMedia が不安定なため)。
+    -->
+    <meta name="apple-mobile-web-app-title" content="TCラベル" />
     <link rel="manifest" href="./manifest.webmanifest" />
     <link rel="icon" href="./icon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="./icon-192.png" />
-    <title>TimeKeeper2</title>
-    <script type="module" crossorigin src="./assets/index-DGmyRNWw.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-CHGAFjmP.css">
+    <title>TCラベル</title>
+    <script type="module" crossorigin src="./assets/index-B0IajCqj.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-DG9nuJTI.css">
   </head>
   <body>
     <div id="app">
-      <header class="clock-bar">
-        <div class="clock-label">現在時刻</div>
-        <div id="header-clock" class="header-clock" aria-label="現在時刻">--:--:--</div>
+      <header class="app-bar">
+        <div class="app-title">TCラベル</div>
+        <div id="header-status" class="header-status">未ロック</div>
       </header>
 
       <main id="screens" class="screens">
-        <section class="screen tm-screen" data-screen="tm" aria-label="タイマー">
-          <div class="tm-toolbar">
-            <div class="screen-title">TM タイマー</div>
-            <button type="button" id="tm-add" class="tm-add-btn">＋ タイマー追加</button>
+        <!-- 同期 -->
+        <section class="screen" data-screen="sync" aria-label="同期">
+          <div id="standalone-warning" class="warning" hidden>
+            ホーム画面アプリ（standalone）ではカメラが不安定な場合があります。
+            うまくいかないときはSafariでこのページを開いてください。
+            「写真から読み取る」や手動入力でもロックできます。
           </div>
-          <div id="tm-list" class="tm-list" aria-live="off"></div>
-          <div class="tm-sets">
-            <div class="tm-sets-row">
-              <input
-                id="tm-set-name"
-                class="tm-set-name"
-                type="text"
-                placeholder="セット名（例：番組A）"
-                autocomplete="off"
-              />
-              <button type="button" id="tm-set-save" class="tm-btn">セット保存</button>
+          <div class="video-wrap">
+            <video id="cam-video" playsinline muted></video>
+            <div class="guide-frame" aria-hidden="true"><span>TCをここに合わせる</span></div>
+            <div id="video-placeholder" class="video-placeholder">カメラ未起動</div>
+          </div>
+          <div id="sync-status" class="sync-status">未ロック</div>
+          <div id="ocr-reading" class="ocr-reading" aria-live="polite"></div>
+          <div class="btn-row">
+            <button type="button" id="btn-camera" class="btn btn-main">カメラ開始</button>
+            <button type="button" id="btn-camera-stop" class="btn" hidden>カメラ停止</button>
+            <label class="btn btn-file">
+              写真から読み取る
+              <input id="photo-input" type="file" accept="image/*" capture="environment" hidden />
+            </label>
+          </div>
+          <div class="btn-row">
+            <button type="button" id="btn-unlock" class="btn" hidden>ロック解除</button>
+            <button type="button" id="btn-prepare-ocr" class="btn">OCRを準備する</button>
+          </div>
+          <div id="ocr-progress" class="ocr-progress" aria-live="polite"></div>
+          <div class="panel">
+            <h3>手動でTCを入れる</h3>
+            <div class="manual-row">
+              <input id="manual-hh" type="number" inputmode="numeric" min="0" max="23" placeholder="時" aria-label="時" />
+              <span>:</span>
+              <input id="manual-mm" type="number" inputmode="numeric" min="0" max="59" placeholder="分" aria-label="分" />
+              <span>:</span>
+              <input id="manual-ss" type="number" inputmode="numeric" min="0" max="59" placeholder="秒" aria-label="秒" />
+              <span>:</span>
+              <input id="manual-ff" type="number" inputmode="numeric" min="0" max="59" placeholder="フレーム" aria-label="フレーム" />
             </div>
-            <div id="tm-set-list" class="tm-set-list"></div>
+            <button type="button" id="btn-manual-lock" class="btn btn-main">このTCでロック</button>
+            <div id="manual-error" class="error-text" aria-live="polite"></div>
+          </div>
+          <p class="hint">
+            枠の中にタイムコードの数字が大きく入るようにiPhoneを向けてください。
+            2回続けて正しく読めると自動でロックします。
+          </p>
+        </section>
+
+        <!-- ラベル -->
+        <section class="screen" data-screen="label" aria-label="ラベル" hidden>
+          <div id="big-tc" class="big-tc" aria-live="off">--:--:--:--</div>
+          <div id="label-status" class="label-status">未ロック（同期画面でロックしてください）</div>
+          <div id="label-buttons" class="label-buttons"></div>
+          <div class="btn-row">
+            <button type="button" id="btn-take-start" class="btn btn-take">テイク開始</button>
+            <button type="button" id="btn-take-cut" class="btn btn-take">カット</button>
+            <button type="button" id="btn-undo" class="btn">取り消し</button>
+          </div>
+          <div id="last-mark" class="last-mark" hidden>
+            <div id="last-mark-text" class="last-mark-text"></div>
+            <div class="btn-row">
+              <input id="last-mark-note" type="text" placeholder="メモ（任意）" autocomplete="off" />
+              <button type="button" id="btn-save-note" class="btn">メモ保存</button>
+            </div>
+          </div>
+          <h3 class="section-title">直近のラベル</h3>
+          <ul id="recent-marks" class="mark-list"></ul>
+        </section>
+
+        <!-- 記録 -->
+        <section class="screen" data-screen="records" aria-label="記録" hidden>
+          <div class="btn-row">
+            <button type="button" id="btn-new-session" class="btn btn-main">新しいセッション</button>
+          </div>
+          <div id="session-list"></div>
+        </section>
+
+        <!-- 書き出し -->
+        <section class="screen" data-screen="export" aria-label="書き出し" hidden>
+          <p id="export-summary" class="export-summary"></p>
+          <div class="export-buttons">
+            <button type="button" class="btn btn-export" data-export="resolve">DaVinci Resolve用マーカー（EDL）</button>
+            <button type="button" class="btn btn-export" data-export="edius">EDIUS用マーカー（CSV）</button>
+            <button type="button" class="btn btn-export" data-export="fcpxml">FCPXMLマーカー</button>
+            <button type="button" class="btn btn-export" data-export="log-csv">撮影ログ（CSV）</button>
+            <button type="button" class="btn btn-export" data-export="log-text">撮影ログ表（テキスト）</button>
+          </div>
+          <div class="panel">
+            <h3>取り込み方</h3>
+            <p class="hint">
+              Resolve：Media Poolでタイムラインを右クリック →
+              Timelines &gt; Import &gt; Timeline Markers from EDL。<br />
+              EDIUS：シーケンスマーカーリストの Import Marker List からCSVを取り込み。<br />
+              タイムライン開始TCとフレームレートが合っていないとマーカーが見えなくなります。
+              設定画面で開始TC・基準TCを合わせてください。
+            </p>
           </div>
         </section>
-        <section class="screen cd-screen" data-screen="cd" aria-label="カウントダウン" hidden>
-          <div class="screen-title">CD カウントダウン</div>
-          <div id="cd-digits" class="big-digits" aria-live="off">00:00</div>
-          <div id="cd-target-label" class="cd-target-label">目標時刻を設定してください</div>
-          <div class="cd-controls">
-            <input id="cd-time" type="time" step="1" aria-label="目標時刻" />
-            <button type="button" id="cd-set" class="tm-btn tm-btn-main">設定</button>
-            <button type="button" id="cd-clear" class="tm-btn">クリア</button>
+
+        <!-- 設定 -->
+        <section class="screen" data-screen="settings" aria-label="設定" hidden>
+          <div class="panel">
+            <h3>撮影設定</h3>
+            <label class="field">
+              <span>フレームレート</span>
+              <select id="set-rate"></select>
+            </label>
+            <label class="field">
+              <span>カメラ名</span>
+              <input id="set-camera" type="text" autocomplete="off" />
+            </label>
+            <label class="field">
+              <span>タイムライン開始TC</span>
+              <input id="set-timeline-start" type="text" inputmode="numeric" autocomplete="off" placeholder="01:00:00:00" />
+            </label>
+            <label class="field">
+              <span>基準TC（タイムライン開始に対応するカメラTC）</span>
+              <input id="set-base" type="text" inputmode="numeric" autocomplete="off" placeholder="01:00:00:00" />
+            </label>
+            <label class="field">
+              <span>反応遅延オフセット（フレーム）<output id="set-offset-out">0</output></span>
+              <input id="set-offset" type="range" min="-60" max="60" step="1" value="0" />
+            </label>
+            <div id="settings-error" class="error-text" aria-live="polite"></div>
+            <p class="hint">
+              反応遅延オフセットは、ラベルを押した瞬間のTCに加算されます。
+              「いい瞬間」より少し遅れて押す分を引くならマイナスにしてください。
+            </p>
           </div>
-          <div class="cd-presets" aria-label="今からのクイック設定">
-            <button type="button" class="tm-chip" data-cd-minutes="5">今から5分</button>
-            <button type="button" class="tm-chip" data-cd-minutes="10">今から10分</button>
-            <button type="button" class="tm-chip" data-cd-minutes="30">今から30分</button>
-            <button type="button" class="tm-chip" data-cd-minutes="60">今から1時間</button>
+          <div class="panel">
+            <h3>ラベル編集</h3>
+            <div id="label-editor"></div>
+            <button type="button" id="btn-add-label" class="btn">ラベルを追加</button>
           </div>
-          <p class="screen-note">目標時刻を過ぎると赤い「+」でカウントアップします</p>
-        </section>
-        <section class="screen sw-screen" data-screen="sw" aria-label="ストップウォッチ" hidden>
-          <div class="screen-title">SW ストップウォッチ</div>
-          <div class="sw-digits-wrap" aria-live="off">
-            <span id="sw-digits" class="big-digits">00:00</span><span id="sw-centis" class="sw-centis">.00</span>
-          </div>
-          <div id="sw-split" class="sw-split"></div>
-          <div class="sw-controls">
-            <button type="button" id="sw-toggle" class="tm-btn tm-btn-main">開始</button>
-            <button type="button" id="sw-lap" class="tm-btn" disabled>ラップ</button>
-            <button type="button" id="sw-reset" class="tm-btn">リセット</button>
-          </div>
-          <ol id="sw-laps" class="sw-laps" aria-label="ラップ一覧"></ol>
         </section>
       </main>
 
       <nav class="tab-bar" aria-label="画面切替">
-        <button type="button" class="tab" data-tab="tm" aria-pressed="true">TM</button>
-        <button type="button" class="tab" data-tab="cd" aria-pressed="false">CD</button>
-        <button type="button" class="tab" data-tab="sw" aria-pressed="false">SW</button>
+        <button type="button" class="tab" data-tab="sync" aria-pressed="true">同期</button>
+        <button type="button" class="tab" data-tab="label" aria-pressed="false">ラベル</button>
+        <button type="button" class="tab" data-tab="records" aria-pressed="false">記録</button>
+        <button type="button" class="tab" data-tab="export" aria-pressed="false">書き出し</button>
+        <button type="button" class="tab" data-tab="settings" aria-pressed="false">設定</button>
       </nav>
     </div>
+    <canvas id="ocr-canvas" hidden></canvas>
   </body>
 </html>

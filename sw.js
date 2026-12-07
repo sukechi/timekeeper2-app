@@ -1,30 +1,30 @@
 /**
- * TimeKeeper2 service worker.
+ * TCラベル service worker.
  *
- * Cache discipline (learned from TimeKeeper v1):
+ * Cache discipline:
  * - CACHE_VERSION is DERIVED AT BUILD TIME from a hash of the precache
  *   asset list and contents (scripts/inject-precache.mjs). It changes
  *   exactly when shipped assets change — never by hand, so a forgotten
- *   manual bump can no longer pin users to a stale app shell. Rapid
- *   version bumps caused cache contention (flicker / black screen) on
- *   iOS in v1; derivation keeps bumps to one per shipped change.
- * - Updates apply only when the version string changes: the new worker
- *   precaches the app shell, activates, and deletes old caches.
+ *   manual bump can no longer pin users to a stale app shell.
  * - The precache includes the built JS/CSS assets (injected at build
- *   time), so the app starts offline after the FIRST visit — the first
- *   load's assets are fetched before this worker controls the page and
- *   would otherwise never enter the cache.
+ *   time), so the app starts offline after the FIRST visit.
+ * - Tesseract OCR assets (~11MB) are NOT precached: they are lazy-loaded
+ *   on first sync-screen use and kept in a separate stable cache
+ *   (OCR_CACHE) that survives app-shell updates, so updating the app
+ *   never forces an OCR re-download at a venue.
  * - Same-origin GET requests are cache-first with runtime caching.
  */
 
-// Replaced at build time with 'tk2-<hash of precache assets>'. The
-// 'tk2-dev' fallback only exists before injection (dev / unbuilt use).
-const CACHE_VERSION = 'tk2-e3220d6e6eb1';
+// Replaced at build time with 'tcl-<hash of precache assets>'. The
+// 'tcl-dev' fallback only exists before injection (dev / unbuilt use).
+const CACHE_VERSION = 'tcl-7eab12f27364';
 
 // Replaced at build time by scripts/inject-precache.mjs with the hashed
 // asset URLs emitted into dist/assets. The empty fallback keeps this
 // source valid before injection (dev / unbuilt use).
-const BUILD_ASSETS = ["./assets/index-CHGAFjmP.css","./assets/index-DGmyRNWw.js"];
+const BUILD_ASSETS = ["./assets/index-B0IajCqj.js","./assets/index-DG9nuJTI.css"];
+
+const OCR_CACHE = 'tclabel-ocr-v1';
 
 const PRECACHE_URLS = [
   './',
@@ -50,7 +50,11 @@ self.addEventListener('activate', (event) => {
     caches
       .keys()
       .then((keys) =>
-        Promise.all(keys.filter((key) => key !== CACHE_VERSION).map((key) => caches.delete(key))),
+        Promise.all(
+          keys
+            .filter((key) => key !== CACHE_VERSION && key !== OCR_CACHE)
+            .map((key) => caches.delete(key)),
+        ),
       )
       .then(() => self.clients.claim()),
   );
@@ -62,6 +66,26 @@ self.addEventListener('fetch', (event) => {
 
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
+
+  // OCR assets: stable cache, cache-first.
+  if (url.pathname.includes('/tesseract/')) {
+    event.respondWith(
+      caches.open(OCR_CACHE).then((cache) =>
+        cache.match(request).then(
+          (cached) =>
+            cached ??
+            fetch(request).then((response) => {
+              if (response.ok) {
+                const copy = response.clone();
+                void cache.put(request, copy);
+              }
+              return response;
+            }),
+        ),
+      ),
+    );
+    return;
+  }
 
   // ignoreSearch is scoped to navigations only: page URLs may carry
   // query strings, but asset URLs must match exactly so future

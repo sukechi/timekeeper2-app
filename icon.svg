@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
   <rect width="512" height="512" rx="96" fill="#0b0e13"/>
-  <circle cx="256" cy="256" r="170" fill="none" stroke="#ffb340" stroke-width="28"/>
-  <line x1="256" y1="256" x2="256" y2="140" stroke="#f2f5f9" stroke-width="26" stroke-linecap="round"/>
-  <line x1="256" y1="256" x2="340" y2="300" stroke="#f2f5f9" stroke-width="26" stroke-linecap="round"/>
-  <circle cx="256" cy="256" r="20" fill="#ffb340"/>
+  <rect x="56" y="150" width="400" height="212" rx="24" fill="none" stroke="#35c759" stroke-width="10"/>
+  <circle cx="104" cy="104" r="22" fill="#ff453a"/>
+  <text x="256" y="262" font-family="monospace" font-size="92" font-weight="bold" fill="#ffffff" text-anchor="middle">TC</text>
+  <text x="256" y="330" font-family="monospace" font-size="44" fill="#35c759" text-anchor="middle">01:00:12:08</text>
 </svg>
