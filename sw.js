@@ -17,12 +17,12 @@
 
 // Replaced at build time with 'tcl-<hash of precache assets>'. The
 // 'tcl-dev' fallback only exists before injection (dev / unbuilt use).
-const CACHE_VERSION = 'tcl-7eab12f27364';
+const CACHE_VERSION = 'tcl-392f47464a89';
 
 // Replaced at build time by scripts/inject-precache.mjs with the hashed
 // asset URLs emitted into dist/assets. The empty fallback keeps this
 // source valid before injection (dev / unbuilt use).
-const BUILD_ASSETS = ["./assets/index-B0IajCqj.js","./assets/index-DG9nuJTI.css"];
+const BUILD_ASSETS = ["./assets/index-BKw3jnof.js","./assets/index-DG9nuJTI.css"];
 
 const OCR_CACHE = 'tclabel-ocr-v1';
 
