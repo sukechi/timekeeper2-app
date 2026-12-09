@@ -17,7 +17,7 @@
     <link rel="icon" href="./icon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="./icon-192.png" />
     <title>TCラベル</title>
-    <script type="module" crossorigin src="./assets/index-B60KRUTX.js"></script>
+    <script type="module" crossorigin src="./assets/index-C7bilTxV.js"></script>
     <link rel="stylesheet" crossorigin href="./assets/index-DG9nuJTI.css">
   </head>
   <body>
@@ -53,6 +53,7 @@
           </div>
           <div class="btn-row">
             <button type="button" id="btn-unlock" class="btn" hidden>ロック解除</button>
+            <button type="button" id="btn-run-mode" class="btn">TC: フリーラン</button>
             <button type="button" id="btn-prepare-ocr" class="btn">OCRを準備する</button>
           </div>
           <div id="ocr-progress" class="ocr-progress" aria-live="polite"></div>
@@ -138,6 +139,13 @@
             <label class="field">
               <span>カメラ名</span>
               <input id="set-camera" type="text" autocomplete="off" />
+            </label>
+            <label class="field">
+              <span>TCの進み方</span>
+              <select id="set-run-mode">
+                <option value="free">フリーラン（常時進む）</option>
+                <option value="rec">REC RUN（録画中だけ進む）</option>
+              </select>
             </label>
             <label class="field">
               <span>タイムライン開始TC</span>
